@@ -1,7 +1,14 @@
 import { create } from "zustand";
 import type { Question, AiAnswers } from "../../types";
 import { saveSession, clearSession } from "../../core/storage";
-import type { StoredSession } from "../../core/storage";
+import type { AutoRunStatus, StoredSession } from "../../core/storage";
+
+/** Why auto-complete stopped, shown until the user starts it again or dismisses it. */
+export type AutoRunNotice =
+  | { kind: "paused"; unanswered: number[] }
+  | { kind: "done" }
+  | { kind: "stopped" }
+  | { kind: "no-questions" };
 
 interface StoreState {
   activeMainTab: "parse-test" | "import-answers";
@@ -14,6 +21,8 @@ interface StoreState {
   outputFormat: "standard" | "ai";
   copyFeedback: string | null;
   questions: Question[];
+  autoRunStatus: AutoRunStatus;
+  autoRunNotice: AutoRunNotice | null;
 
   initialize: (session: StoredSession | null) => void;
   setActiveMainTab: (tab: "parse-test" | "import-answers") => void;
@@ -27,6 +36,8 @@ interface StoreState {
   setCopyFeedback: (feedback: string | null) => void;
   setQuestions: (questions: Question[]) => void;
   resetAnswers: () => void;
+  setAutoRunStatus: (status: AutoRunStatus) => void;
+  setAutoRunNotice: (notice: AutoRunNotice | null) => void;
   resetAllState: () => void;
 }
 
@@ -41,6 +52,8 @@ export const useStore = create<StoreState>((set) => ({
   outputFormat: "standard",
   copyFeedback: null,
   questions: [],
+  autoRunStatus: "off",
+  autoRunNotice: null,
 
   initialize: (session) => {
     if (session) {
@@ -53,6 +66,7 @@ export const useStore = create<StoreState>((set) => ({
         uiPosition: session.uiPosition || "right",
         autoSelect: session.autoSelect ?? true,
         questions: session.questions || [],
+        autoRunStatus: session.autoRunStatus ?? "off",
       });
     }
   },
@@ -106,8 +120,17 @@ export const useStore = create<StoreState>((set) => ({
   },
 
   resetAnswers: () => {
-    set({ aiAnswers: null });
-    saveSession({ aiAnswers: null });
+    set({ aiAnswers: null, autoRunStatus: "off", autoRunNotice: null });
+    saveSession({ aiAnswers: null, autoRunStatus: "off" });
+  },
+
+  setAutoRunStatus: (status) => {
+    set({ autoRunStatus: status });
+    saveSession({ autoRunStatus: status });
+  },
+
+  setAutoRunNotice: (notice) => {
+    set({ autoRunNotice: notice });
   },
 
   resetAllState: () => {
@@ -122,6 +145,8 @@ export const useStore = create<StoreState>((set) => ({
       outputFormat: "standard",
       copyFeedback: null,
       questions: [],
+      autoRunStatus: "off",
+      autoRunNotice: null,
     });
     clearSession();
     // The overlay stays open after a fresh start, so it must reopen on reload too

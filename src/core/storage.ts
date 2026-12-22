@@ -4,6 +4,8 @@ const STORAGE_PREFIX = "nuretests_session_";
 const LEGACY_STORAGE_KEY = "nuretests_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
+export type AutoRunStatus = "off" | "offer" | "running";
+
 export interface StoredSession {
   attemptId: string;
   isOpen: boolean;
@@ -15,6 +17,8 @@ export interface StoredSession {
   aiAnswers: AiAnswers | null;
   uiPosition: "left" | "right";
   autoSelect: boolean;
+  /** "offer" asks whether to auto-complete, "running" keeps going after each page load. */
+  autoRunStatus: AutoRunStatus;
   timestamp: number;
 }
 
@@ -96,6 +100,7 @@ export function saveSession(
       aiAnswers: base.aiAnswers ?? null,
       uiPosition: base.uiPosition ?? "right",
       autoSelect: base.autoSelect ?? true,
+      autoRunStatus: base.autoRunStatus ?? "off",
       ...updates,
       timestamp: Date.now(),
     };

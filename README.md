@@ -31,6 +31,7 @@ If you built the extension yourself, pick `dist/` (or `dist/manifest.json` in Fi
 - **Prompt** – output is either plain text or a ready-made LLM prompt, copied to clipboard in one click
 - **Import** – paste what the LLM gave back. A bare JSON object, a ` ```json ` block or a reply with text around it all work
 - **Auto-apply** – matches imported answers to the questions on the current page and selects them. Works with single choice, multiple choice, dropdowns (including matching and gap select questions) and short text answers. Matching tolerates the small rewrites LLMs make: different quotes or apostrophes, a missing `?`, a copied `a.` option letter. Applied fields glow for a moment so you can see what changed. On page load it only fills questions you haven't answered yourself
+- **Auto-complete** – after importing, choose whether to run through the whole test: the extension fills every page and presses Next for you. It pauses on a question it has no answer for and stops on the last page, so finishing the attempt stays with you. If you go step by step instead, "Auto-complete the rest of the test" is there on every page, with Stop while it runs
 - **Overview** – the answers for the questions on the current page, plus a searchable list of every imported answer and the raw JSON
 - **Overlay** – panel docks to the left or right edge, or collapses out of the way
 - **Persistence** – active tab, panel side, parsed questions, imported answers and the auto-apply toggle survive a page reload, separately for each quiz attempt
