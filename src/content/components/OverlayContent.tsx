@@ -6,6 +6,7 @@ import { LogsTerminal } from "./LogsTerminal";
 import { OutputViewer } from "./OutputViewer";
 import { AnswersImporter } from "./AnswersImporter";
 import { CurrentQuestionsView } from "./CurrentQuestionsView";
+import { AutoRunPanel } from "./AutoRunPanel";
 import type { useOverlay } from "../hooks/useOverlay";
 
 interface OverlayContentProps {
@@ -39,6 +40,13 @@ export const OverlayContent: React.FC<OverlayContentProps> = ({
 
   if (isCollapsed) return null;
 
+  // Outside the scroll area so it stays in reach on every question; while
+  // running it shows on both tabs so Stop is always there
+  const showAutoRun =
+    hasQuestionsOnPage &&
+    aiAnswers !== null &&
+    (activeMainTab === "import-answers" || state.autoRunStatus === "running");
+
   return (
     <>
       {/* Shown on the warning too, so answers can be imported without parsing */}
@@ -47,6 +55,20 @@ export const OverlayContent: React.FC<OverlayContentProps> = ({
           activeTab={activeMainTab}
           onChangeTab={state.setActiveMainTab}
         />
+      )}
+
+      {showAutoRun && (
+        <div className="px-4 pt-4 shrink-0">
+          <AutoRunPanel
+            status={state.autoRunStatus}
+            notice={state.autoRunNotice}
+            answersCount={Object.keys(aiAnswers).length}
+            onStart={state.startAutoRun}
+            onStop={state.stopAutoRun}
+            onDecline={state.declineAutoRun}
+            onDismissNotice={state.dismissNotice}
+          />
+        </div>
       )}
 
       <div className="flex-grow p-4 overflow-y-auto flex flex-col min-h-0">

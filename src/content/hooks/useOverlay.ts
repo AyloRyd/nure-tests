@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../store/useStore";
 import { useScraper } from "./useScraper";
+import { useAutoRun } from "./useAutoRun";
 import { formatQuizData, formatForAI } from "../../core/formatter";
 import type { Question, AiAnswers } from "../../types";
 import { autoSelectAllVisibleQuestions } from "../utils/AnswerSelector";
@@ -18,6 +19,8 @@ export function useOverlay() {
     outputFormat,
     copyFeedback,
     questions,
+    autoRunStatus,
+    autoRunNotice,
     initialize,
     setActiveMainTab,
     setActiveSubTab,
@@ -30,7 +33,12 @@ export function useOverlay() {
     setCopyFeedback,
     setQuestions,
     resetAnswers,
+    setAutoRunStatus,
+    setAutoRunNotice,
   } = useStore(useShallow((s) => s));
+
+  const { startAutoRun, stopAutoRun, declineAutoRun, dismissNotice } =
+    useAutoRun();
 
   const hasQuestionsOnPage =
     document.querySelectorAll(".qnbutton, .que").length > 0;
@@ -106,8 +114,11 @@ export function useOverlay() {
     (answers: AiAnswers) => {
       setAiAnswers(answers);
       setActiveSubTab("current-questions");
+      // Ask once per import whether to run through the rest of the test
+      setAutoRunNotice(null);
+      setAutoRunStatus("offer");
     },
-    [setAiAnswers, setActiveSubTab],
+    [setAiAnswers, setActiveSubTab, setAutoRunNotice, setAutoRunStatus],
   );
 
   const shouldExpand =
@@ -154,5 +165,11 @@ export function useOverlay() {
     resetAnswers,
     resetScraper,
     getOutputText,
+    autoRunStatus,
+    autoRunNotice,
+    startAutoRun,
+    stopAutoRun,
+    declineAutoRun,
+    dismissNotice,
   };
 }
